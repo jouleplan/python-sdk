@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jouleplan"
+version = "0.1.0"
+description = "Python SDK for JoulePlan — energy-aware LLM routing"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [
+    {name = "Mohammad Parvizi", email = "moparvizi@edgecom.ai"},
+]
+keywords = ["llm", "energy", "routing", "ai", "green-ai"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Homepage = "https://jouleplan.ai"
+Documentation = "https://jouleplan.ai/docs"
+Repository = "https://github.com/jouleplan/jouleplan-python"
+Research = "https://jouleplan.ai/research"
