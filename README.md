@@ -1,6 +1,6 @@
 # JoulePlan Python SDK
 
-Energy-aware LLM routing. One API, 7+ models, 63% less energy.
+Drop-in OpenAI proxy that cuts AI agent costs 5-10x. Zero dependencies.
 
 ## Install
 
@@ -8,28 +8,29 @@ Energy-aware LLM routing. One API, 7+ models, 63% less energy.
 pip install jouleplan
 ```
 
-## Quick Start
+## Quick start
 
 ```python
 from jouleplan import JoulePlan
 
 client = JoulePlan(api_key="jp-...")
 
-# Simple — JoulePlan picks the best model automatically
+# Easy question -> small model, one call
 response = client.complete("What is 2+2?")
-print(response.text)       # "4"
-print(response.model)      # "qwen2.5-1.5b" (cheapest model, trivial query)
-print(response.energy_j)   # 0.015 joules
+print(response.text)              # "4"
+print(response.model)              # "qwen2.5-1.5b"
+print(response.workflow)           # "single-pass"
+print(f"Saved {response.savings_pct:.0f}% vs heavy-pipeline baseline")
 
-# Complex query — routes to a bigger model
-response = client.complete("Explain the implications of Godel's theorems for AI")
-print(response.model)      # "qwen2.5-32b-awq" (harder query, bigger model)
-print(response.energy_j)   # 1.2 joules (still 60% less than always using 32B)
+# Hard question -> bigger model, step-by-step reasoning
+response = client.complete("Prove that sqrt(2) is irrational by contradiction")
+print(response.model)              # "claude-sonnet-4-6"
+print(response.workflow)           # "chain-of-thought"
 ```
 
-## OpenAI Drop-in Replacement
+## OpenAI drop-in replacement
 
-Switch from OpenAI to JoulePlan in one line:
+Switch from OpenAI to JoulePlan in two lines:
 
 ```python
 # Before
@@ -40,67 +41,80 @@ client = OpenAI(api_key="sk-...")
 from jouleplan import JoulePlan
 client = JoulePlan(api_key="jp-...")
 
-# Same API — works identically
+# Same API; your code doesn't change
 response = client.chat.completions.create(
-    model="auto",  # or specify: "gpt-4o", "claude-sonnet-4", "qwen2.5-7b"
+    model="auto",
     messages=[{"role": "user", "content": "Hello!"}],
 )
 print(response.choices[0].message.content)
 ```
 
-## Features
+## What you get back
 
-- **Zero dependencies** — pure Python, stdlib only
-- **Automatic routing** — `model="auto"` picks the cheapest model that can handle your query
-- **Energy metadata** — every response includes energy cost in joules
-- **7+ models** — self-hosted Qwen (1.5B to 32B) + GPT-4o + Claude Sonnet
-- **OpenAI-compatible** — drop-in replacement, same `chat.completions.create()` interface
+Every response includes routing metadata so you can see what JoulePlan picked
+and how much you saved:
 
-## Available Models
-
-| Model | Tier | Energy/1K tokens | Quality |
-|-------|------|-------------------|---------|
-| `qwen2.5-1.5b` | Small | 0.3J | Trivial tasks |
-| `qwen2.5-7b` | Medium | 1.2J | Simple tasks |
-| `qwen2.5-14b-awq` | Large | 1.8J | Moderate tasks |
-| `qwen2.5-32b-awq` | Large | 3.8J | Complex tasks |
-| `gpt-4o-mini` | Medium | 0.5J | Simple tasks |
-| `gpt-4o` | Frontier | 2.0J | Hard tasks |
-| `claude-sonnet-4` | Frontier | 2.5J | Hardest tasks |
+```python
+response.text                              # the answer
+response.model                             # which model JoulePlan picked
+response.workflow                          # how it was answered ("chain-of-thought", etc.)
+response.savings_pct                       # % cheaper than the heavy-pipeline baseline
+response.energy_j                          # estimated energy for this request
+response.energy_baseline_j                 # what it would have cost without routing
+response.usage.total_tokens                # OpenAI-style token counts
+response.routing.workflow_explain          # one-line reason for the routing decision
+response.routing.num_llm_calls             # how many LLM calls were made
+response.routing.latency_s                 # wall-clock latency
+```
 
 ## Configuration
 
 ```python
 client = JoulePlan(
-    api_key="jp-...",                          # or JOULEPLAN_API_KEY env var
-    base_url="https://api.jouleplan.ai",       # or JOULEPLAN_BASE_URL env var
+    api_key="jp-...",                       # or JOULEPLAN_API_KEY env var
+    base_url="https://jouleplan.com",       # or JOULEPLAN_BASE_URL env var
     timeout=120,
 )
 ```
 
-## API Reference
+## Available models
+
+JoulePlan picks from this pool automatically. You can also pin to a specific
+model by passing `model="<id>"` instead of `model="auto"`.
+
+| Model              | Tier      | Best for                             |
+| ------------------ | --------- | ------------------------------------ |
+| `qwen2.5-1.5b`     | Small     | Greetings, factual lookups           |
+| `qwen2.5-7b`       | Medium    | Short reasoning, simple summaries    |
+| `qwen2.5-14b-awq`  | Large     | Code generation, multi-step QA       |
+| `qwen2.5-32b-awq`  | Large     | Hard reasoning, longer outputs       |
+| `gpt-4o-mini`      | Frontier  | Mid-difficulty cloud fallback        |
+| `gpt-4o`           | Frontier  | OpenAI's flagship                    |
+| `claude-sonnet-4-6`| Frontier  | Hardest reasoning, proofs, planning  |
+
+## API reference
 
 ### `client.complete(prompt, model="auto", system="", max_tokens=512)`
-Simple one-shot completion. Returns `JoulePlanResponse`.
+Simple one-shot completion. Returns a `JoulePlanResponse`.
 
 ### `client.chat.completions.create(model, messages, ...)`
-OpenAI-compatible chat completion. Returns `JoulePlanResponse`.
+OpenAI-compatible chat completion. Returns a `JoulePlanResponse`.
 
 ### `client.models()`
-List available models.
+List available models on your deployment.
 
 ### `client.health()`
 Check API health status.
 
-### `JoulePlanResponse`
-- `.text` — response content
-- `.model` — which model was used
-- `.energy_j` — estimated energy in joules
-- `.routing` — full routing metadata
-- `.usage` — token counts
-- `.choices` — OpenAI-compatible choices array
+### `client(prompt)`
+Shortcut for `client.complete(prompt)`.
 
 ## Research
 
-JoulePlan is backed by 7 peer-reviewed papers on LLM energy optimization.
-See [jouleplan.ai/research](https://jouleplan.ai/research) for the full story.
+JoulePlan's routing decisions are based on peer-reviewed work on LLM cost
+and energy optimization. See [jouleplan.com/research](https://jouleplan.com/research.html)
+for the papers and full benchmarks.
+
+## License
+
+MIT.

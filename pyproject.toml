@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jouleplan"
-version = "0.1.0"
-description = "Python SDK for JoulePlan — energy-aware LLM routing"
+version = "0.2.0"
+description = "Python SDK for JoulePlan: drop-in OpenAI proxy that cuts AI agent costs 5-10x"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.9"
 authors = [
-    {name = "Mohammad Parvizi", email = "moparvizi@edgecom.ai"},
+    {name = "Mohammad Parvizi", email = "mo@jouleplan.com"},
 ]
 keywords = ["llm", "energy", "routing", "ai", "green-ai"]
 classifiers = [
@@ -26,7 +26,8 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://jouleplan.ai"
-Documentation = "https://jouleplan.ai/docs"
-Repository = "https://github.com/jouleplan/jouleplan-python"
-Research = "https://jouleplan.ai/research"
+Homepage = "https://jouleplan.com"
+Documentation = "https://jouleplan.com/docs.html"
+Repository = "https://github.com/jouleplan/python-sdk"
+Research = "https://jouleplan.com/research.html"
+Issues = "https://github.com/jouleplan/python-sdk/issues"
